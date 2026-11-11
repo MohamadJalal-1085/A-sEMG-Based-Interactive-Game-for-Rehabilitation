@@ -16,8 +16,9 @@ The folders follow the subsystems of the system design (SDD):
 Instructions will be added as each part is built.
 
 ## Team
+- Mohamad (21SOFT1085)
 - Ammar (22COMP1048)
 - Kenan (21COMP1073)
-- Mohamad (21SOFT1085)
+
 
 Işık University, COMP/SOFT 4902/4912 Graduation Design Project.
