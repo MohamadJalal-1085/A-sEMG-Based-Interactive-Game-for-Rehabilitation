@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 import environ
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,8 +41,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "data_access",  # Our app: holds all database models (Data Access layer)
+    "authentication",  # AuthAPI and JWT authentication layer
 ]
 
 MIDDLEWARE = [
@@ -140,5 +143,40 @@ STATIC_URL = 'static/'
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    },
+}
+
+
+# --- Authentication and Lockout Settings ---
+# SDD section 3.5: Lock an account after 5 consecutive failed logins for 15 minutes.
+MAX_FAILED_LOGINS = 5
+LOCKOUT_MINUTES = 15
+
+
+# --- SimpleJWT ---
+# SDD: 15-minute access token, 30-minute refresh token.
+# Token rotation creates a new 30-minute token upon each refresh,
+# so inactivity for 30 minutes logs the user out.
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "REFRESH_TOKEN_LIFETIME": timedelta(minutes=30),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+}
+
+
+# --- Django REST Framework ---
+REST_FRAMEWORK = {
+    # Default to our custom JWT authentication for all API views
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "authentication.authentication.RoleTokenAuthentication",
+    ),
+    # Built-in throttle classes to enforce rate limits
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.ScopedRateThrottle",
+    ),
+    # Limit login attempts per IP to 20/minute (SDD brute-force protection)
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "20/minute",
     },
 }
