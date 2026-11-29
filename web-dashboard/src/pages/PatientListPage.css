@@ -1,0 +1,104 @@
+/* Patient List Page Container */
+.patient-list-page {
+  max-width: 900px;
+}
+
+/* Top header section */
+.patient-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.patient-eyebrow {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #666666;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.patient-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.btn-add-patient {
+  padding: 0.55rem 1rem;
+  background-color: #888888;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Search bar */
+.patient-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333333;
+}
+
+.search-input {
+  flex-grow: 1;
+  max-width: 320px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background-color: #f9f9f9;
+  cursor: not-allowed;
+  color: #888888;
+}
+
+/* Table styling */
+.patient-table-wrapper {
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  overflow-x: auto;
+  margin-bottom: 2rem;
+}
+
+.patient-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.patient-table th {
+  background-color: #f5f5f5;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  border-bottom: 1px solid #d0d0d0;
+  color: #333333;
+}
+
+.patient-table td {
+  padding: 1.5rem 1rem;
+  color: #666666;
+}
+
+.no-patients-cell {
+  text-align: center;
+  color: #777777;
+  font-style: italic;
+  padding: 2.5rem 1rem !important;
+}
