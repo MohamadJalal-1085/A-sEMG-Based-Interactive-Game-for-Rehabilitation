@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import LoginPage from "./pages/LoginPage.jsx";
 import PatientListPage from "./pages/PatientListPage.jsx";
+import AddPatientPage from "./pages/AddPatientPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Layout from "./components/Layout.jsx";
 
@@ -26,6 +27,7 @@ function App() {
         }
       >
         <Route index element={<PatientListPage />} />
+        <Route path="patients/new" element={<AddPatientPage />} />
       </Route>
 
       {/* Redirect all unknown paths to home */}

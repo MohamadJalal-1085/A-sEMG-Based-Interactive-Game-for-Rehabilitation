@@ -1,0 +1,218 @@
+/* Add New Patient Page */
+.add-patient-page {
+  width: 100%;
+  max-width: 600px;
+}
+
+.add-patient-header {
+  margin-bottom: 1.5rem;
+}
+
+.add-patient-eyebrow {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #666666;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.add-patient-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+/* Top alert banner */
+.add-patient-alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid #e0b4b4;
+  border-radius: 4px;
+  background-color: #fff6f6;
+  color: #9f3a38;
+  font-size: 0.9rem;
+}
+
+.btn-retry-submit {
+  padding: 0.4rem 0.85rem;
+  background-color: #ffffff;
+  color: #9f3a38;
+  border: 1px solid #d49492;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-retry-submit:hover:not(:disabled) {
+  background-color: #fdeaea;
+}
+
+/* Duplicate patient warning box (amber, RAD UC-01 ALT 4a) */
+.duplicate-warning-box {
+  background-color: #fff8e1;
+  border: 1px solid #e2b97a;
+  border-left: 4px solid #e0a100;
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  color: #5c3d00;
+}
+
+.duplicate-warning-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #5c3d00;
+}
+
+.duplicate-warning-details {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: #4a3200;
+}
+
+.duplicate-warning-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.duplicate-warning-help {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #7a5200;
+}
+
+/* Form layout */
+.add-patient-form,
+.temp-confirmation-card {
+  background-color: #ffffff;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #222222;
+  margin-bottom: 0.35rem;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #111111;
+  background-color: #ffffff;
+}
+
+.form-input:read-only,
+.form-textarea:read-only {
+  background-color: #f9f9f9;
+  color: #555555;
+}
+
+.form-input--error {
+  border-color: #c62828;
+}
+
+.field-hint {
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  color: #666666;
+}
+
+.field-error {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: #b71c1c;
+  font-weight: 500;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.btn-primary {
+  padding: 0.6rem 1.2rem;
+  background-color: #111111;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #333333;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  padding: 0.6rem 1.2rem;
+  background-color: #ffffff;
+  color: #222222;
+  border: 1px solid #bbbbbb;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background-color: #f3f3f3;
+}
+
+/* Leave warning confirmation box (amber) */
+.leave-confirm-box {
+  background-color: #fff8e1;
+  border: 1px solid #e2b97a;
+  border-left: 4px solid #e0a100;
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  margin-top: 1.25rem;
+  color: #5c3d00;
+}
+
+.leave-confirm-text {
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #5c3d00;
+}
+
+.leave-confirm-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}

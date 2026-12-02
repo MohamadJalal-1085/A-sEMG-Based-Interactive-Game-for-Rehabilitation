@@ -1,0 +1,36 @@
+/* Status badge pill */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge--complete {
+  color: #1e6b3a;
+  background-color: #e6f4ea;
+  border-color: #9bc9a8;
+}
+
+.status-badge--on_track {
+  color: #1a4f8a;
+  background-color: #e7f0fb;
+  border-color: #9db9dd;
+}
+
+.status-badge--behind {
+  color: #8a4b00;
+  background-color: #fff0dc;
+  border-color: #e2b97a;
+}
+
+.status-badge--unknown {
+  color: #444444;
+  background-color: #eeeeee;
+  border-color: #cccccc;
+}

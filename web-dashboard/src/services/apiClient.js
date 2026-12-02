@@ -191,4 +191,23 @@ export async function checkToken() {
   return response.data;
 }
 
+/**
+ * Fetch the list of patients assigned to the logged-in physiotherapist.
+ * @returns {Promise<Array>}
+ */
+export async function listPatients() {
+  const response = await apiClient.get("/api/patients/");
+  return response.data.patients;
+}
+
+/**
+ * Register a new patient under the logged-in physiotherapist.
+ * @param {{ name: string, age: number, target_muscle: string, sessions_per_week: number, notes: string }} data
+ * @returns {Promise<{ patient: object, credentials: { username: string, password: string } }>}
+ */
+export async function createPatient(data) {
+  const response = await apiClient.post("/api/patients/", data);
+  return response.data;
+}
+
 export default apiClient;
