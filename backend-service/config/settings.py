@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from datetime import timedelta
 from pathlib import Path
+import sys
 import environ
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "data_access",  # Our app: holds all database models (Data Access layer)
     "authentication",  # AuthAPI and JWT authentication layer
+    "patients",  # Patient Management API
 ]
 
 MIDDLEWARE = [
@@ -180,3 +182,56 @@ REST_FRAMEWORK = {
         "login": "20/minute",
     },
 }
+
+
+# --- Security Audit Logging (SDD 3.5) ---
+LOG_DIR = BASE_DIR / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+
+if "test" in sys.argv:
+    # During automated tests, use NullHandler so tests do not write to audit.log or console.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {
+            "audit_null": {
+                "class": "logging.NullHandler",
+            },
+        },
+        "loggers": {
+            "audit": {
+                "handlers": ["audit_null"],
+                "level": "INFO",
+                "propagate": False,
+            },
+        },
+    }
+else:
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "audit": {
+                "()": "authentication.audit.AuditFormatter",
+            },
+        },
+        "handlers": {
+            "audit_file": {
+                "class": "logging.FileHandler",
+                "filename": str(LOG_DIR / "audit.log"),
+                "encoding": "utf-8",
+                "formatter": "audit",
+            },
+            "audit_console": {
+                "class": "logging.StreamHandler",
+                "formatter": "audit",
+            },
+        },
+        "loggers": {
+            "audit": {
+                "handlers": ["audit_file", "audit_console"],
+                "level": "INFO",
+                "propagate": False,
+            },
+        },
+    }

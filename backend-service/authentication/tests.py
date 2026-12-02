@@ -402,3 +402,198 @@ class AuthAPITests(TestCase):
         req4 = self.factory.get("/test/patient/", HTTP_AUTHORIZATION=f"Bearer {physio_access}")
         resp4 = PatientProtectedView.as_view()(req4)
         self.assertEqual(resp4.status_code, status.HTTP_403_FORBIDDEN)
+
+
+# =============================================================================
+# Stage 7: Security audit logging tests
+# =============================================================================
+
+import logging
+from unittest import mock
+from django.test import SimpleTestCase
+from authentication.audit import AUDIT_LOGGER_NAME, AuditFormatter, audit_event
+
+
+class AuditHelperTests(SimpleTestCase):
+    """Unit tests for authentication/audit.py formatting, sanitization, and safety."""
+
+    def test_audit_event_formats_user_and_target(self):
+        """Line format includes user=<role>:<id> action=... result=... target=<type>:<id>."""
+        with self.assertLogs(AUDIT_LOGGER_NAME, level="INFO") as cm:
+            audit_event("patient_details", "ok", "physiotherapist", 7, "patient", 42)
+        self.assertEqual(len(cm.output), 1)
+        self.assertIn("user=physiotherapist:7 action=patient_details result=ok target=patient:42", cm.output[0])
+
+    def test_audit_event_unknown_user_when_missing(self):
+        """Missing user_role or user_id logs user=unknown."""
+        with self.assertLogs(AUDIT_LOGGER_NAME, level="INFO") as cm:
+            audit_event("login", "failed")
+        self.assertIn("user=unknown action=login result=failed", cm.output[0])
+
+    def test_audit_event_sanitizes_special_characters(self):
+        """Newlines, spaces, '=', and '/' are replaced with '?' to stop log injection."""
+        with self.assertLogs(AUDIT_LOGGER_NAME, level="INFO") as cm:
+            audit_event("bad\nact", "ok=1/2", "physio role", "9\r\n")
+        msg = cm.records[0].getMessage()
+        self.assertNotIn("\n", msg)
+        self.assertNotIn("\r", msg)
+        self.assertEqual(msg, "user=physio?role:9?? action=bad?act result=ok?1?2")
+
+    def test_audit_event_truncates_values_over_40_chars(self):
+        """Values longer than 40 characters are cut to 40 characters."""
+        long_action = "a" * 60
+        with self.assertLogs(AUDIT_LOGGER_NAME, level="INFO") as cm:
+            audit_event(long_action, "ok")
+        msg = cm.records[0].getMessage()
+        self.assertIn(f"action={'a' * 40}", msg)
+        self.assertNotIn("a" * 41, msg)
+
+    def test_audit_event_never_raises_when_logger_fails(self):
+        """If logger.info raises an exception, audit_event catches it silently."""
+        with mock.patch.object(logging.getLogger(AUDIT_LOGGER_NAME), "info", side_effect=OSError("disk full")):
+            # Should not raise any exception
+            audit_event("login", "ok", "patient", 1)
+
+    def test_audit_formatter_utc_timestamp_ends_with_z(self):
+        """AuditFormatter outputs a UTC ISO-8601 timestamp ending with literal Z."""
+        formatter = AuditFormatter()
+        record = logging.LogRecord(
+            name=AUDIT_LOGGER_NAME,
+            level=logging.INFO,
+            pathname=__file__,
+            lineno=1,
+            msg="user=unknown action=login result=failed",
+            args=(),
+            exc_info=None,
+        )
+        # Fixed epoch: 2026-12-02T13:52:00Z
+        record.created = 1796219520.0
+        formatted = formatter.format(record)
+        self.assertEqual(formatted, "2026-12-02T13:52:00Z user=unknown action=login result=failed")
+
+
+class LoginAuditTests(TestCase):
+    """Integration tests verifying audit log entries emitted by LoginView."""
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+        self.login_url = reverse("authentication:login")
+
+        self.physio = Physiotherapist.objects.create(
+            username="dr_audit",
+            password="",
+            full_name="Dr. Audit",
+        )
+        self.physio.set_password("PhysioAuditPass123!")
+        self.physio.save()
+
+        self.patient = Patient.objects.create(
+            username="patient_audit",
+            password="",
+            name="Patient Audit",
+            age=28,
+            target_muscle="biceps",
+            sessions_per_week=3,
+        )
+        self.patient.set_password("PatientAuditPass123!")
+        self.patient.save()
+
+    def test_successful_login_logs_ok_and_hides_secrets_for_both_roles(self):
+        """Successful login logs user=<role>:<id> action=login result=ok and never logs tokens or password."""
+        with self.assertLogs("audit", level="INFO") as cm_physio:
+            res_p = self.client.post(
+                self.login_url,
+                {"username": "dr_audit", "password": "PhysioAuditPass123!", "role": "physiotherapist"},
+                format="json",
+            )
+        self.assertEqual(res_p.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            cm_physio.records[0].getMessage(),
+            f"user=physiotherapist:{self.physio.pk} action=login result=ok",
+        )
+        self.assertNotIn(res_p.data["access"], str(cm_physio.output))
+        self.assertNotIn("PhysioAuditPass123!", str(cm_physio.output))
+
+        with self.assertLogs("audit", level="INFO") as cm_pat:
+            res_pat = self.client.post(
+                self.login_url,
+                {"username": "patient_audit", "password": "PatientAuditPass123!", "role": "patient"},
+                format="json",
+            )
+        self.assertEqual(res_pat.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            cm_pat.records[0].getMessage(),
+            f"user=patient:{self.patient.pk} action=login result=ok",
+        )
+        self.assertNotIn(res_pat.data["access"], str(cm_pat.output))
+        self.assertNotIn(res_pat.data["refresh"], str(cm_pat.output))
+        self.assertNotIn("PatientAuditPass123!", str(cm_pat.output))
+
+    def test_wrong_password_logs_failed_with_user_id(self):
+        """Wrong password logs result=failed with the user's role and id, and returns 401."""
+        with self.assertLogs("audit", level="INFO") as cm:
+            res = self.client.post(
+                self.login_url,
+                {"username": "dr_audit", "password": "WrongPassword!", "role": "physiotherapist"},
+                format="json",
+            )
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(res.data, {"detail": "Invalid username or password."})
+        self.assertEqual(
+            cm.records[0].getMessage(),
+            f"user=physiotherapist:{self.physio.pk} action=login result=failed",
+        )
+
+    def test_unknown_username_logs_unknown_and_never_logs_typed_username(self):
+        """Unknown username logs user=unknown and omits the typed username."""
+        typed_user = "secret_nonexistent_user_xyz"
+        with self.assertLogs("audit", level="INFO") as cm:
+            res = self.client.post(
+                self.login_url,
+                {"username": typed_user, "password": "SomePassword!", "role": "physiotherapist"},
+                format="json",
+            )
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(res.data, {"detail": "Invalid username or password."})
+        self.assertEqual(cm.records[0].getMessage(), "user=unknown action=login result=failed")
+        self.assertNotIn(typed_user, str(cm.output))
+
+    def test_fifth_wrong_password_logs_failed_and_account_locked_and_locked_attempt_logs_locked(self):
+        """5th wrong attempt logs login failed + account_locked; subsequent attempt logs locked."""
+        for _ in range(4):
+            res = self.client.post(
+                self.login_url,
+                {"username": "dr_audit", "password": "Wrong!", "role": "physiotherapist"},
+                format="json",
+            )
+            self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        with self.assertLogs("audit", level="INFO") as cm_5th:
+            res5 = self.client.post(
+                self.login_url,
+                {"username": "dr_audit", "password": "Wrong!", "role": "physiotherapist"},
+                format="json",
+            )
+        self.assertEqual(res5.status_code, status.HTTP_401_UNAUTHORIZED)
+        messages_5th = [r.getMessage() for r in cm_5th.records]
+        self.assertEqual(
+            messages_5th,
+            [
+                f"user=physiotherapist:{self.physio.pk} action=login result=failed",
+                f"user=physiotherapist:{self.physio.pk} action=account_locked result=ok",
+            ],
+        )
+
+        # Subsequent attempt while locked -> 429 and result=locked
+        with self.assertLogs("audit", level="INFO") as cm_locked:
+            res_locked = self.client.post(
+                self.login_url,
+                {"username": "dr_audit", "password": "PhysioAuditPass123!", "role": "physiotherapist"},
+                format="json",
+            )
+        self.assertEqual(res_locked.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertEqual(
+            cm_locked.records[0].getMessage(),
+            f"user=physiotherapist:{self.physio.pk} action=login result=locked",
+        )

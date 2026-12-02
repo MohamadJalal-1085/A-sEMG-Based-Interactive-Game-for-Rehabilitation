@@ -1,7 +1,47 @@
 # Frontend Setup Report
 
-Date: 25 November 2026
+Date: 25-26 November 2026
 Task: Frontend setup for the EMG Rehab web dashboard (React + Vite)
+
+---
+
+## Summary
+
+The frontend setup delivers the following capabilities across eight progressive stages:
+
+- The React and Vite project skeleton with the `/api` development proxy.
+- The centralized API Client with in-memory access token storage and automatic refresh on HTTP 401.
+- The global authentication state (`AuthContext`) with a single-run start-up session check.
+- Client-side routing with `react-router-dom` and route protection (`ProtectedRoute`).
+- The full Login page adhering to the RAD wireframe layout with form validation and error handling.
+- The dashboard layout shell with a persistent sidebar and top bar, responsive on mobile devices.
+- The Session Handler with physical activity tracking and a 30-minute idle logout.
+
+### Installed Packages
+
+All packages are pinned to exact versions in `package.json`:
+
+- `react`: `19.3.1`
+- `react-dom`: `19.3.1`
+- `vite`: `8.3.7`
+- `@vitejs/plugin-react`: `6.3.0`
+- `axios`: `1.21.1`
+- `react-router-dom`: `7.18.5`
+
+### Stages Overview
+
+| Stage | What it adds |
+|---|---|
+| Stage 1 | Project skeleton (React, Vite, dev proxy, build setup) |
+| Stage 2 | API Client (`apiClient.js` with axios interceptors and in-memory token) |
+| Stage 3 | Global auth state (`AuthContext.jsx` with start-up check and StrictMode guard) |
+| Stage 4 | Routing and route guard (`react-router-dom` and `ProtectedRoute.jsx`) |
+| Stage 5 | Full Login page (`LoginPage.jsx` and `LoginPage.css`) |
+| Stage 6 | Dashboard shell layout and patient list frame (`Layout.jsx` and `PatientListPage.jsx`) |
+| Stage 7 | Session Handler (`SessionHandler.jsx` with idle timer and keep-alive ping) |
+| Stage 8 | Cleanup (removal of temporary demo panel and unused diagnostic code) |
+
+Stages 2 to 7 describe tests that used a temporary demo panel. The panel was removed in Stage 8. Those tests are kept as history; see Stage 8 for the checks that still apply.
 
 ---
 
@@ -129,7 +169,7 @@ The temporary test block in `src/App.jsx` was replaced with an API Client demo p
 ### 3. Package Versions
 
 The new dependency added in this stage:
-- `axios`: `1.21.1` (published 9 November 2026, 16 days ago, outside the 14-day window)
+- `axios`: `1.21.1` (published 9 November 2026, published more than 14 days before the check on 25 November 2026)
 
 ### 4. How the Interceptors Work
 
@@ -154,7 +194,7 @@ The new dependency added in this stage:
 | API Client as sole communication layer with backend | from SDD | SDD section 3.2 (Web Dashboard): pages talk to the backend only through the API Client |
 | Access token stored in memory only | from SDD | SDD section 3.5: access token kept in memory, never in web storage |
 | Refresh token in HttpOnly cookie | from SDD | SDD section 3.5: refresh token in HttpOnly SameSite cookie |
-| Clear error message when backend cannot be reached | from SDD | SDD section 3.7, Table 3. Covers a stopped backend (502 from the dev proxy) and no response. The retry button is not built yet; it comes with the pages. |
+| Clear error message when backend cannot be reached | from SDD | SDD section 3.7, Table 3. Covers a stopped backend (502 from the dev proxy) and no response. The retry button was built later: in Stage 4 (protected pages) and Stage 5 (login page). |
 | Axios as HTTP client library | my decision | Provides built-in interceptors and unified request/response handling |
 | Request and response interceptors | my decision | Automates header attachment, token refresh, and retry logic |
 | Shared pending promise for concurrent refreshes | my decision | Prevents race conditions and multiple refresh requests |
@@ -268,7 +308,7 @@ The context maintains four discrete lifecycle states via `status`:
 |---|---|---|
 | Asking for new access token at start-up with valid cookie | from SDD | SDD section 3.7 (Web Dashboard start-up): checks existing session on initial load |
 | Access token stored in memory only | from SDD | SDD section 3.5: access token kept in memory, never in localStorage/sessionStorage |
-| Error behavior when backend is unreachable | from SDD | SDD section 3.7, Table 3: displays clear unreachable error message. The retry button is not built yet; it comes with the pages. |
+| Error behavior when backend is unreachable | from SDD | SDD section 3.7, Table 3: displays clear unreachable error message. The retry button was built later: in Stage 4 (protected pages) and Stage 5 (login page). |
 | React Context for auth state management | my decision | Standard React pattern for propagating auth state without prop drilling |
 | Four discrete auth status states | my decision | Simplifies UI rendering logic (`loading`, `authenticated`, `unauthenticated`, `unreachable`) |
 | Module-level promise guard for StrictMode | my decision | Prevents duplicate refresh requests and token invalidation under React StrictMode |
@@ -349,7 +389,7 @@ Stage 4 introduces client-side routing and protected route access control for th
 
 ### 3. Dependencies
 
-- `react-router-dom`: `7.18.5` (published 27 October 2026, 29 days ago, outside the 14-day window)
+- `react-router-dom`: `7.18.5` (published 27 October 2026, published more than 14 days before the check on 25 November 2026)
 
 ### 4. Route Table
 
@@ -446,7 +486,7 @@ Open a web browser and execute the following test steps:
 
 ### 1. Overview and Purpose
 
-Stage 5 replaces the temporary login stub with the full Login page adhering to the black-and-white wireframe specification from RAD Figure 6 and UC-02. It provides user credential submission, responsive layout, accessible form attributes, request status feedback, and precise error handling for all authentication failure cases.
+Stage 5 replaces the temporary login stub with the full Login page adhering to the black-and-white wireframe specification from RAD section 3.4.4, Figure 6 (login screen mockup) and UC-02. It provides user credential submission, responsive layout, accessible form attributes, request status feedback, and precise error handling for all authentication failure cases.
 
 ### 2. Files Created or Changed
 
@@ -457,7 +497,7 @@ Stage 5 replaces the temporary login stub with the full Login page adhering to t
 
 - **Container**: Full-height viewport (`min-height: 100vh`) with light grey background (`#f5f5f5`), centering the login card horizontally and vertically.
 - **Card**: Clean white background (`#ffffff`), subtle grey border, rounded corners, and constrained width (`max-width: 400px`, `width: 100%`) ensuring full responsiveness without horizontal scrollbars on mobile devices.
-- **Logo Box**: Simple bordered badge at the top displaying `"EMG REHAB DASHBOARD"` (RAD Figure 6).
+- **Logo Box**: Simple bordered badge at the top displaying `"EMG REHAB DASHBOARD"` (RAD section 3.4.4, Figure 6 (login screen mockup)).
 - **Headings**: Primary heading `"Welcome back"` accompanied by subtitle `"Log in to continue"`.
 - **Form Fields**: Vertical stack with visible labels (`"Username"` and `"Password"`). Includes `autoComplete="username"` and `autoComplete="current-password"`, with automatic cursor focus placed on the username field on mount.
 - **Submit Button**: Full-width black button with text `"Log in"`, dynamically switching to `"Logging in..."` while request is in flight.
@@ -486,8 +526,8 @@ All error alerts are rendered in a dedicated red alert container (`role="alert"`
 |---|---|---|
 | Login Page as a component of the Web Dashboard | from SDD | SDD section 3.2: Login Page handles user authentication for dashboard access |
 | Generic error message that does not say which field was wrong, shown exactly as backend sends it | from SDD | SDD section 3.5: Prevents user enumeration attacks by displaying generic backend detail |
-| Error message with retry option when backend cannot be reached | from SDD | SDD section 3.7, Table 3: Network failures provide a retry action without resetting inputs |
-| Layout and texts of the mockup (Figure 6) and alternative flows ALT 3a, 3b, 3c of UC-02 | from RAD | RAD Figure 6 wireframe layout (logo box, headings, full-width button) and UC-02 error handling flows |
+| Error message with retry option when backend cannot be reached | from SDD | SDD section 3.7, Table 3: Network failures provide a retry action without resetting inputs. Also RAD UC-02 ALT 3c (server cannot be reached; the user can try again). |
+| Layout and texts of the mockup (RAD section 3.4.4, Figure 6 (login screen mockup)) and alternative flows ALT 3a, 3b, 3c of UC-02 | from RAD | RAD section 3.4.4, Figure 6 (login screen mockup) wireframe layout (logo box, headings, full-width button) and UC-02 error handling flows |
 | Plain CSS for styling | my decision | Self-contained, lightweight stylesheet without external CSS dependencies or CDN links |
 | Disabled button rules | my decision | Button disabled when submitting or when username (trimmed) or password is empty |
 | Clearing only password field on auth errors | my decision | Preserves entered username for smoother user correction |
@@ -557,7 +597,7 @@ Open a web browser at `http://localhost:5173/login` (or log out first if current
 
 ### 1. Overview and Purpose
 
-Stage 6 implements the dashboard shell layout (sidebar and top bar) and the Patient List page frame following the black-and-white wireframe specification from RAD Figure 7. It nests protected dashboard routes within a persistent layout component using React Router's `<Outlet />`, displays authenticated physiotherapist session metadata, provides desktop and mobile responsive navigation, and establishes the placeholder patient table frame.
+Stage 6 implements the dashboard shell layout (sidebar and top bar) and the Patient List page frame following the black-and-white wireframe specification from RAD section 3.4.4, Figure 7 (patient list mockup). It nests protected dashboard routes within a persistent layout component using React Router's `<Outlet />`, displays authenticated physiotherapist session metadata, provides desktop and mobile responsive navigation, and establishes the placeholder patient table frame.
 
 ### 2. Files Created or Changed
 
@@ -598,7 +638,7 @@ Stage 6 implements the dashboard shell layout (sidebar and top bar) and the Pati
 |---|---|---|
 | Patient List Page is the first page after login | from SDD | SDD section 1.2 (Usability): default landing view for physiotherapists after authentication |
 | Patient List Page as a component of the Web Dashboard | from SDD | SDD section 3.2: core functional view displaying managed patients |
-| Layout of the mockup (RAD Figure 7: sidebar with logo box, Patients, Log out; top bar; "My Patients", Search, "Add new patient", and table columns) | from RAD | RAD Figure 7 wireframe layout: desktop shell and patient list wireframe structure |
+| Layout of the mockup (RAD section 3.4.4, Figure 7 (patient list mockup): sidebar with logo box, Patients, Log out; top bar; "My Patients", Search, "Add new patient", and table columns) | from RAD | RAD section 3.4.4, Figure 7 (patient list mockup) wireframe layout: desktop shell and patient list wireframe structure |
 | Layout component with Outlet | my decision | Standard React Router pattern for persistent navigation shell across child routes |
 | NavLink for navigation | my decision | Provides automatic active class toggling on matching routes |
 | Plain CSS for layout and patient list | my decision | Modular, lightweight styles without external framework overhead or CDN links |
@@ -714,7 +754,8 @@ Stage 7 implements client-side session monitoring for the EMG Rehab web dashboar
 |---|---|---|
 | Session Handler logs user out after 30 minutes of inactivity, with timer restarting on user action | from SDD | SDD sections 3.2 and 3.6: Web Dashboard session handling and 30-minute idle timeout |
 | On inactivity, tokens are cleared, refresh cookie is removed, and user returns to Login Page | from SDD | SDD section 3.7 (Normal Shutdown): clears authentication credentials and redirects |
-| Dashboard asks for new access token when old one expires | from SDD | SDD section 3.6: token refresh lifecycle managed through API client interceptor |
+| Dashboard asks for new access token when old one expires | from SDD | SDD 3.6 |
+| Token refresh is done by the API Client interceptor, not by the Session Handler | my decision | SDD 3.6 says the Session Handler asks for the new token; the behavior is the same, only the code location differs. |
 | Idle user returned to login screen | from RAD | RAD UC-02, alternative flow *a: automatic redirection to login upon inactivity |
 | Activity event selection (mousemove, click, scroll, etc.) | my decision | Covers standard desktop and touch user interactions with passive listeners |
 | 1-second interval with Date.now() timestamp comparison | my decision | Resilient against OS sleeping and background tab CPU throttling |
@@ -780,3 +821,86 @@ Execute the following test steps:
    ```
    Log in and keep moving the mouse inside the dashboard.
    - Expected result: Terminal 1 logs `POST /api/auth/check/ 200` approximately every 15 seconds. Stop moving the mouse; no further check calls appear until the user interacts again.
+
+Note: The `$env:` settings stay active in that PowerShell window until it is closed. To clear them, run: `Remove-Item Env:VITE_IDLE_MINUTES -ErrorAction SilentlyContinue` and `Remove-Item Env:VITE_KEEPALIVE_MINUTES -ErrorAction SilentlyContinue`. For a normal run, use a new PowerShell window.
+
+
+---
+
+## Stage 8: Cleanup
+
+### 1. Overview and Purpose
+
+Stage 8 completes the initial frontend setup by removing the temporary diagnostic demo panel and its associated helper handlers, states, and imports from `PatientListPage.jsx`. The core authentication infrastructure, route guards, shell layout, and session monitoring are retained as the permanent foundation for upcoming feature development.
+
+### 2. What Was Removed and From Which Files
+
+- **`web-dashboard/src/pages/PatientListPage.jsx`**:
+  - Removed the temporary demo panel JSX block (`{/* TEMPORARY - remove later */}` and `<h3>API Client Demo Panel</h3>`).
+  - Removed diagnostic action buttons: "Check token", "Refresh now", and "Logout".
+  - Removed diagnostic state and handlers: `loading`, `lastData`, `lastStatus`, `lastError`, `resetOutput()`, `handleApiError()`, `handleCheckToken()`, `handleRefresh()`, `handleLogout()`.
+  - Removed unused imports: `useState`, `useAuth`, `checkToken`, `refresh`, `getAccessToken`, `IDLE_MINUTES`, `KEEPALIVE_MINUTES`.
+- **`web-dashboard/src/pages/PatientListPage.css`**:
+  - Reviewed stylesheet; no demo panel styles existed in the CSS file (panel used inline styles). Retained all patient list table, header, and search styles.
+
+### 3. What Was Kept and Why
+
+- **Centralized API Client (`apiClient.js`)**: Kept because all upcoming feature pages (`PatientAPI`, `SessionAPI`) communicate with the Django backend through this instance with automatic Authorization header attachment and 401 token refresh.
+- **Global Auth State (`AuthContext.jsx`)**: Kept because it manages user authentication status, role claims, and start-up session restoration across all dashboard routes.
+- **Session Handler (`SessionHandler.jsx`)**: Kept because it enforces the 30-minute inactivity security requirement and keep-alive token refreshment while users work within the dashboard.
+- **Patient List Frame (`PatientListPage.jsx`)**: Kept the breadcrumb label `"PATIENTS"`, title `"My Patients"`, disabled `"Add new patient"` button, disabled `"Search"` input, and empty table structure conforming to RAD section 3.4.4, Figure 7 (patient list mockup).
+
+### 4. How to Check Remaining Behavior Without the Panel
+
+1. **Login and Dashboard Access**:
+   Navigate to `http://localhost:5173/login`, enter `dr_lina` and the test password, and submit.
+   - Expected result: Redirects to `/` displaying the top bar (`Physiotherapist (ID 1)`), sidebar with active "Patients" link, and "My Patients" table.
+2. **Session Persistence (F5)**:
+   Press `F5` while on `http://localhost:5173/`.
+   - Expected result: The dashboard reloads and remains on the authenticated layout.
+3. **Manual Logout**:
+   Click "Log out" at the bottom of the sidebar.
+   - Expected result: The session is terminated and the browser immediately redirects to `/login`.
+4. **Inactivity Logout**:
+   In a **NEW** PowerShell window, start the frontend with a 15-second idle limit:
+   ```powershell
+   cd C:\Projects\emg-rehab-dashboard\web-dashboard
+   $env:VITE_IDLE_MINUTES="0.25"
+   npm run dev
+   ```
+   Log in, wait 15 seconds without touching the mouse or keyboard, and observe the screen.
+   - Expected result: Automatically redirected to `/login` displaying the calm informational notice `"You were logged out because of inactivity."`. Terminal 1 logs `POST /api/auth/logout/ 204`. Close that PowerShell window when finished.
+
+### 5. How to Check the Token with PowerShell
+
+To directly test backend token verification without the demo panel, open a PowerShell terminal:
+
+```powershell
+# 1. Log in and obtain the access token (enter your test password in place of <password>)
+$body = @{ username = "dr_lina"; password = "<password>"; role = "physiotherapist" } | ConvertTo-Json
+$response = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/auth/login/" -Method Post -ContentType "application/json" -Body $body
+$token = $response.access
+
+# 2. Check the token with the protected check endpoint
+$headers = @{ Authorization = "Bearer $token" }
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/auth/check/" -Method Post -Headers $headers
+```
+
+- Expected result: The check endpoint returns `{"valid": true, "user_id": 1, "role": "physiotherapist"}`.
+
+### 6. Design Choices
+
+| Choice | Classification | Notes |
+|---|---|---|
+| Removing the temporary demo panel in Stage 8 | my decision | Cleans diagnostic test UI before implementing production feature pages |
+| Keeping the auth code, API client, and SessionHandler that the panel used | my decision | Permanent application infrastructure required by all real dashboard pages |
+
+### 7. What is NOT Done Yet
+
+- `PatientAPI` and `SessionAPI` client services.
+- Real patient list data fetching and table rendering.
+- "Add patient" creation modal and form validation.
+- Patient Overview detail page with EMG session charts.
+- Patient search and filtering logic.
+- Displaying the physiotherapist's personal name in the top bar (currently returns only `user_id` and `role`; requires backend user profile enhancement).
+- End-to-end Postman test collection for frontend integration flows.

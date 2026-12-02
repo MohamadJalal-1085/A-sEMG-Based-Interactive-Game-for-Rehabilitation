@@ -22,6 +22,7 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from data_access.models import Patient, Physiotherapist
+from .audit import audit_event
 from .authentication import RoleTokenAuthentication
 
 # Cookie name used for delivering refresh tokens to physiotherapists (web dashboard)
@@ -70,6 +71,7 @@ class LoginView(APIView):
         # 2. Unknown username: run dummy password check so timing matches a real lookup
         if user is None:
             check_password(password, make_password("dummy_password_timing_check"))
+            audit_event("login", "failed")
             return Response(
                 {"detail": "Invalid username or password."},
                 status=status.HTTP_401_UNAUTHORIZED,
@@ -79,6 +81,7 @@ class LoginView(APIView):
 
         # 3. Check if account is currently locked
         if user.locked_until and user.locked_until > now:
+            audit_event("login", "locked", role, user.pk)
             return Response(
                 {"detail": "Account temporarily locked. Try again later."},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -96,9 +99,11 @@ class LoginView(APIView):
             model.objects.filter(pk=user.pk).update(failed_attempts=F("failed_attempts") + 1)
             # Read the fresh value directly from the database
             current_attempts = model.objects.values_list("failed_attempts", flat=True).get(pk=user.pk)
+            audit_event("login", "failed", role, user.pk)
             if current_attempts >= settings.MAX_FAILED_LOGINS:
                 lockout_end = now + timedelta(minutes=settings.LOCKOUT_MINUTES)
                 model.objects.filter(pk=user.pk).update(locked_until=lockout_end)
+                audit_event("account_locked", "ok", role, user.pk)
 
             return Response(
                 {"detail": "Invalid username or password."},
@@ -107,6 +112,7 @@ class LoginView(APIView):
 
         # 5. Success: reset failed attempts and lockout
         model.objects.filter(pk=user.pk).update(failed_attempts=0, locked_until=None)
+        audit_event("login", "ok", role, user.pk)
 
         # 6. Generate SimpleJWT tokens with custom claims (user_id and role)
         refresh = RefreshToken()
