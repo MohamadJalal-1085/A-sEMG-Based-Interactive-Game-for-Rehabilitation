@@ -7,14 +7,17 @@ These tests verify:
 3. Session can be saved with both valid status values.
 """
 
+import uuid
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.db import IntegrityError
+from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth.hashers import make_password, identify_hasher
 
 from .models import Physiotherapist, Patient, Assignment, Session
-from .admin import PhysiotherapistAdmin, PatientAdmin
+from .admin import PhysiotherapistAdmin, PatientAdmin, SessionAdmin
 
 
 class PhysiotherapistPasswordTest(TestCase):
@@ -99,7 +102,7 @@ class AssignmentUniquenessTest(TestCase):
 
 
 class SessionStatusTest(TestCase):
-    """Sessions can be saved with status 'completed' or 'stopped_early'."""
+    """Sessions can be saved with status 'completed' or 'stopped_early' and enforce constraints."""
 
     def setUp(self):
         self.patient = Patient.objects.create(
@@ -107,27 +110,118 @@ class SessionStatusTest(TestCase):
             age=40, target_muscle="deltoid", sessions_per_week=4,
         )
 
-    def _create_session(self, session_id, status):
+    def _create_session(self, session_id, status, **overrides):
         """Helper: create a session with the given id and status."""
-        return Session.objects.create(
-            session_id=session_id,
-            patient=self.patient,
-            date_time=timezone.now(),
-            duration_seconds=120,
-            score=85,
-            peak_force=12.5,
-            status=status,
-        )
+        defaults = {
+            "session_id": session_id,
+            "patient": self.patient,
+            "date_time": timezone.now(),
+            "duration_seconds": 120,
+            "score": 85,
+            "peak_force": 0.75,
+            "status": status,
+        }
+        defaults.update(overrides)
+        return Session.objects.create(**defaults)
 
     def test_completed_session(self):
-        s = self._create_session(1001, "completed")
+        s = self._create_session(str(uuid.uuid4()), "completed")
         s.refresh_from_db()
         self.assertEqual(s.status, "completed")
 
     def test_stopped_early_session(self):
-        s = self._create_session(1002, "stopped_early")
+        s = self._create_session(str(uuid.uuid4()), "stopped_early")
         s.refresh_from_db()
         self.assertEqual(s.status, "stopped_early")
+
+    def test_valid_session_passes_full_clean_and_sets_uploaded_at(self):
+        guid = str(uuid.uuid4())
+        s = Session(
+            session_id=guid,
+            patient=self.patient,
+            date_time=timezone.now(),
+            duration_seconds=0,
+            score=0,
+            peak_force=0.85,
+            status="completed",
+        )
+        s.full_clean()
+        s.save()
+        s.refresh_from_db()
+        self.assertEqual(s.session_id, guid)
+        self.assertIsNotNone(s.id)
+        self.assertIsNotNone(s.uploaded_at)
+        self.assertEqual(s.patient, self.patient)
+
+    def test_duplicate_session_id_is_rejected(self):
+        guid = str(uuid.uuid4())
+        self._create_session(guid, "completed")
+        with self.assertRaises(IntegrityError):
+            self._create_session(guid, "completed")
+
+    def test_peak_force_out_of_range_is_rejected(self):
+        for bad_force in (-0.01, 1.01):
+            s = Session(
+                session_id=str(uuid.uuid4()),
+                patient=self.patient,
+                date_time=timezone.now(),
+                duration_seconds=60,
+                score=50,
+                peak_force=bad_force,
+                status="completed",
+            )
+            with self.assertRaises(ValidationError):
+                s.full_clean()
+
+    def test_invalid_status_is_rejected(self):
+        s = Session(
+            session_id=str(uuid.uuid4()),
+            patient=self.patient,
+            date_time=timezone.now(),
+            duration_seconds=60,
+            score=50,
+            peak_force=0.5,
+            status="paused",
+        )
+        with self.assertRaises(ValidationError):
+            s.full_clean()
+
+    def test_negative_duration_or_score_is_rejected(self):
+        s_neg_dur = Session(
+            session_id=str(uuid.uuid4()),
+            patient=self.patient,
+            date_time=timezone.now(),
+            duration_seconds=-1,
+            score=10,
+            peak_force=0.5,
+            status="completed",
+        )
+        with self.assertRaises(ValidationError):
+            s_neg_dur.full_clean()
+
+        s_neg_score = Session(
+            session_id=str(uuid.uuid4()),
+            patient=self.patient,
+            date_time=timezone.now(),
+            duration_seconds=10,
+            score=-5,
+            peak_force=0.5,
+            status="completed",
+        )
+        with self.assertRaises(ValidationError):
+            s_neg_score.full_clean()
+
+    def test_session_belongs_to_one_patient_and_blocks_patient_delete(self):
+        s = self._create_session(str(uuid.uuid4()), "completed")
+        self.assertEqual(s.patient_id, self.patient.pk)
+        with self.assertRaises(ProtectedError):
+            self.patient.delete()
+
+    def test_session_admin_is_read_only(self):
+        session_admin = SessionAdmin(Session, AdminSite())
+        self.assertFalse(session_admin.has_add_permission(None))
+        self.assertFalse(session_admin.has_change_permission(None))
+        self.assertFalse(session_admin.has_delete_permission(None))
 
 
 

@@ -7,6 +7,7 @@ through these models (or managers/querysets we add later).
 """
 
 from django.db import models
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.contrib.auth.hashers import make_password, check_password
 
 
@@ -134,14 +135,13 @@ class Session(models.Model):
     """
     A single rehabilitation game session uploaded by the game application.
 
-    The game creates session_id when a session starts and sends it with
-    the upload.  Using it as PK means a repeated upload (after a network
-    failure) will not create a duplicate row — it will hit an IntegrityError
-    instead, which the API layer will catch later.
+    The game creates a GUID session_id when a session starts and sends it
+    with the upload. Keeping session_id unique ensures a repeated upload
+    after a network failure will not create a duplicate row.
     """
 
-    # The game creates this id, so we accept it as-is (BigIntegerField).
-    session_id = models.BigIntegerField(primary_key=True)
+    # GUID string created by the game (36 chars, e.g. 550e8400-e29b-41d4-a716-446655440000).
+    session_id = models.CharField(max_length=36, unique=True)
 
     patient = models.ForeignKey(
         Patient,
@@ -149,10 +149,12 @@ class Session(models.Model):
         on_delete=models.PROTECT,  # Cannot delete a patient who has sessions.
     )
 
-    date_time = models.DateTimeField()           # When the session happened.
-    duration_seconds = models.IntegerField()      # How long the session lasted.
-    score = models.IntegerField()                 # Game score.
-    peak_force = models.FloatField()              # Highest EMG force reading.
+    date_time = models.DateTimeField()  # When the session happened (stored in UTC).
+    duration_seconds = models.IntegerField(validators=[MinValueValidator(0)])
+    score = models.IntegerField(validators=[MinValueValidator(0)])
+    peak_force = models.FloatField(
+        validators=[MinValueValidator(0.0), MaxValueValidator(1.0)]
+    )  # Normalized EMG peak force in range 0..1.
 
     # Only two valid values; we store the full word so the database is readable.
     STATUS_CHOICES = [

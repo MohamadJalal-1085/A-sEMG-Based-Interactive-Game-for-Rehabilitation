@@ -16,9 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from sessionapi.views import PatientSessionHistoryView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('authentication.urls')),
+    path('api/patients/<str:patient_id>/sessions/', PatientSessionHistoryView.as_view(), name='patient-session-history'),
     path('api/patients/', include('patients.urls')),
+    path('api/sessions/', include('sessionapi.urls')),
 ]

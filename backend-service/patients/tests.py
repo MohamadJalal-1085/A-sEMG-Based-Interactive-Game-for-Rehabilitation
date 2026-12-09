@@ -1095,12 +1095,12 @@ class PatientProgressTests(TestCase):
     def _create_session(self, patient, date_time, session_status="completed"):
         self._session_counter += 1
         return Session.objects.create(
-            session_id=self._session_counter,
+            session_id=f"00000000-0000-0000-0000-{self._session_counter:012d}",
             patient=patient,
             date_time=date_time,
             duration_seconds=300,
             score=100,
-            peak_force=42.5,
+            peak_force=0.75,
             status=session_status,
         )
 
@@ -1304,12 +1304,12 @@ class PatientDetailTests(TestCase):
     def _create_session(self, patient, date_time, session_status="completed"):
         self._session_counter += 1
         return Session.objects.create(
-            session_id=self._session_counter,
+            session_id=f"00000000-0000-0000-0000-{self._session_counter:012d}",
             patient=patient,
             date_time=date_time,
             duration_seconds=300,
             score=120,
-            peak_force=55.0,
+            peak_force=0.55,
             status=session_status,
         )
 

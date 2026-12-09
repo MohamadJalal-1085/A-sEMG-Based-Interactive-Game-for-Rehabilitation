@@ -48,8 +48,34 @@ class PatientAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 
+class SessionAdmin(admin.ModelAdmin):
+    """Read-only admin for Session: sessions are fixed once uploaded (SDD 3.5)."""
+
+    list_display = ("id", "session_id", "patient", "date_time", "status", "uploaded_at")
+    readonly_fields = (
+        "id",
+        "session_id",
+        "patient",
+        "date_time",
+        "duration_seconds",
+        "score",
+        "peak_force",
+        "status",
+        "uploaded_at",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 # Register all four models so they appear in the Django admin panel.
 admin.site.register(Physiotherapist, PhysiotherapistAdmin)
 admin.site.register(Patient, PatientAdmin)
 admin.site.register(Assignment)
-admin.site.register(Session)
+admin.site.register(Session, SessionAdmin)

@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "data_access",  # Our app: holds all database models (Data Access layer)
     "authentication",  # AuthAPI and JWT authentication layer
     "patients",  # Patient Management API
+    "sessionapi",  # SessionAPI (session upload)
 ]
 
 MIDDLEWARE = [
