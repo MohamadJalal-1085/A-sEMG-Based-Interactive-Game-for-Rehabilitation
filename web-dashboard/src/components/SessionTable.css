@@ -1,0 +1,82 @@
+/* Session History Table */
+.session-empty-state {
+  margin: 0;
+  padding: 1.25rem;
+  background-color: #fafafa;
+  border: 1px solid #e2e2e2;
+  border-radius: 6px;
+  color: #555555;
+  font-size: 0.95rem;
+}
+
+.session-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background-color: #ffffff;
+}
+
+.session-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  font-size: 0.95rem;
+}
+
+.session-table th,
+.session-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eeeeee;
+  color: #222222;
+}
+
+.session-table th {
+  background-color: #f7f7f7;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #444444;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.session-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.session-table tbody tr:hover {
+  background-color: #fafafa;
+}
+
+.session-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.session-status {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.session-status--completed {
+  color: #1e6b3a;
+  background-color: #e6f4ea;
+  border-color: #9bc9a8;
+}
+
+.session-status--stopped {
+  color: #8a4b00;
+  background-color: #fff0dc;
+  border-color: #e2b97a;
+}
+
+.session-status--unknown {
+  color: #444444;
+  background-color: #eeeeee;
+  border-color: #cccccc;
+}

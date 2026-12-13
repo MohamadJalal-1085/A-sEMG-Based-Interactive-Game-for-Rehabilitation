@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useMatch } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import SessionHandler from "../auth/SessionHandler.jsx";
 import "./Layout.css";
@@ -9,6 +9,10 @@ import "./Layout.css";
  */
 export default function Layout() {
   const { user, logout } = useAuth();
+  const overviewMatch = useMatch("/patients/:id");
+  const isPatientOverview = Boolean(
+    overviewMatch && overviewMatch.params.id !== "new"
+  );
 
   const handleLogout = async () => {
     try {
@@ -35,7 +39,9 @@ export default function Layout() {
             to="/"
             end
             className={({ isActive }) =>
-              isActive ? "sidebar-nav-link active" : "sidebar-nav-link"
+              isActive || isPatientOverview
+                ? "sidebar-nav-link active"
+                : "sidebar-nav-link"
             }
           >
             Patients

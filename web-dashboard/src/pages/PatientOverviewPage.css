@@ -1,0 +1,242 @@
+/* Patient Overview Page Container */
+.patient-overview-page {
+  width: 100%;
+  max-width: 900px;
+}
+
+.overview-top-bar {
+  margin-bottom: 1.25rem;
+}
+
+.overview-back-link {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  background-color: #ffffff;
+  color: #222222;
+  border: 1px solid #bbbbbb;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.overview-back-link:hover {
+  background-color: #f3f3f3;
+}
+
+.overview-back-link:focus-visible,
+.overview-retry-btn:focus-visible,
+.btn-filter-apply:focus-visible,
+.btn-filter-clear:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.session-filter-field input:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 1px;
+}
+
+.overview-card,
+.overview-state-box {
+  background-color: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  padding: 1.5rem;
+}
+
+.overview-eyebrow {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #666666;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.overview-title {
+  margin: 0 0 1rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.overview-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0 0 1.25rem 0;
+  padding: 0;
+}
+
+.overview-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.overview-detail-item dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.overview-detail-item dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111111;
+}
+
+.overview-sessions-section {
+  margin-top: 1.5rem;
+}
+
+.overview-section-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.overview-message {
+  margin: 0;
+  color: #444444;
+  font-size: 0.95rem;
+}
+
+.overview-error-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  background-color: #fdf2f2;
+  border: 1px solid #e2a3a3;
+  border-radius: 6px;
+  color: #8b1e1e;
+  font-size: 0.95rem;
+}
+
+.overview-retry-btn {
+  padding: 0.45rem 0.9rem;
+  background-color: #ffffff;
+  color: #8b1e1e;
+  border: 1px solid #d48989;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.overview-retry-btn:hover {
+  background-color: #faebeb;
+}
+
+/* Date range filter bar */
+.session-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  background-color: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+}
+
+.session-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1 1 130px;
+}
+
+.session-filter-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #444444;
+}
+
+.session-filter-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background-color: #ffffff;
+  color: #222222;
+}
+
+.session-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-filter-apply {
+  padding: 0.48rem 0.95rem;
+  background-color: #111111;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-filter-apply:hover:not(:disabled) {
+  background-color: #333333;
+}
+
+.btn-filter-clear {
+  padding: 0.48rem 0.95rem;
+  background-color: #ffffff;
+  color: #222222;
+  border: 1px solid #bbbbbb;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-filter-clear:hover:not(:disabled) {
+  background-color: #f3f3f3;
+}
+
+.btn-filter-apply:disabled,
+.btn-filter-clear:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.session-filter-error {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #8b1e1e;
+}
+
+/* Low-activity warning banner (RAD UC-07 ALT 4b) */
+.overview-low-activity-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  background-color: #fff8e1;
+  border: 1px solid #e2b97a;
+  border-left: 4px solid #e0a100;
+  border-radius: 6px;
+  color: #7a5200;
+  font-size: 0.95rem;
+  font-weight: 600;
+}

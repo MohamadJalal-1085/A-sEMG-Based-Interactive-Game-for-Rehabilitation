@@ -278,8 +278,13 @@ export default function PatientListPage() {
                     className={rowClassName || undefined}
                   >
                     <td>
-                      <div className="patient-name">{patient.name}</div>
-                      <div className="patient-username">{patient.username}</div>
+                      <Link
+                        to={`/patients/${patient.id}`}
+                        className="patient-name-link"
+                      >
+                        <div className="patient-name">{patient.name}</div>
+                        <div className="patient-username">{patient.username}</div>
+                      </Link>
                     </td>
                     <td>{formatDate(patient.last_session)}</td>
                     <td>

@@ -210,4 +210,28 @@ export async function createPatient(data) {
   return response.data;
 }
 
+/**
+ * Fetch one patient's details by id.
+ * @param {string|number} id
+ * @returns {Promise<object>}
+ */
+export async function getPatient(id) {
+  const response = await apiClient.get(`/api/patients/${encodeURIComponent(id)}/`);
+  return response.data.patient;
+}
+
+/**
+ * Fetch session history for one patient by id.
+ * @param {string|number} id
+ * @param {object} [params]
+ * @returns {Promise<Array>}
+ */
+export async function getPatientSessions(id, params) {
+  const response = await apiClient.get(
+    `/api/patients/${encodeURIComponent(id)}/sessions/`,
+    { params }
+  );
+  return response.data.sessions;
+}
+
 export default apiClient;
