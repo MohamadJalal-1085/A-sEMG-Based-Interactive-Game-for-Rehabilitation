@@ -14,6 +14,8 @@ from datetime import timedelta
 from pathlib import Path
 import sys
 import environ
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -30,6 +32,60 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG", default=False)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
+
+# Token signing key (SDD 3.5 "Key and secret management"): its own secret, kept in
+# the environment, no default (SDD 3.7: refuse to start rather than fall back).
+# Rotating it invalidates every token and logs everybody out.
+JWT_SIGNING_KEY = env("JWT_SIGNING_KEY")
+if not JWT_SIGNING_KEY:
+    # An empty value would otherwise be accepted silently.
+    raise ImproperlyConfigured("JWT_SIGNING_KEY is empty. Set it in the environment.")
+
+# --- Production guards (DEBUG off only; local runs with DEBUG=True are unaffected) ---
+# Messages name the problem but never print a secret value.
+if not DEBUG:
+    # Django must only answer for our real host names (Host header attacks);
+    # an empty list rejects every request, "*" accepts any host.
+    if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured(
+            "ALLOWED_HOSTS must list the real host names in production (not empty, no '*')."
+        )
+    # Keys starting with 'django-insecure-' come from startproject: development only.
+    if SECRET_KEY.startswith("django-insecure-"):
+        raise ImproperlyConfigured(
+            "SECRET_KEY is a development key ('django-insecure-'). Use a new production key."
+        )
+    # SDD 3.5 names two separate keys; if equal, rotating one would not rotate the other.
+    if JWT_SIGNING_KEY == SECRET_KEY:
+        raise ImproperlyConfigured("JWT_SIGNING_KEY must be different from SECRET_KEY.")
+
+# --- HTTPS (SDD 3.5 "Data in transit", SDD 3.7) ---
+# One switch: off for local http://localhost, on in production.
+USE_HTTPS = env.bool("USE_HTTPS", default=False)
+
+# Production guard (SDD 3.7: the backend refuses to start on a wrong configuration).
+# DEBUG off means production, and production must run over HTTPS.
+if not DEBUG and not USE_HTTPS:
+    raise ImproperlyConfigured(
+        "DEBUG is off but USE_HTTPS is off. Set USE_HTTPS=True in production "
+        "(or DEBUG=True for local development)."
+    )
+
+SECURE_SSL_REDIRECT = USE_HTTPS
+# HSTS only when HTTPS is on, so a browser is never pinned to HTTPS for localhost.
+SECURE_HSTS_SECONDS = env.int("HSTS_SECONDS", default=3600) if USE_HTTPS else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+SESSION_COOKIE_SECURE = USE_HTTPS
+CSRF_COOKIE_SECURE = USE_HTTPS
+
+# Turn on ONLY behind a reverse proxy that terminates TLS and always sets
+# (overwrites) X-Forwarded-Proto. Without such a proxy: if it is off while TLS
+# ends at a proxy, Django sees every request as http and SECURE_SSL_REDIRECT
+# loops; if it is on with no proxy, any client can send the header itself and
+# make a plain http request look like https.
+if env.bool("TRUST_PROXY_HTTPS", default=False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -53,6 +109,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -62,11 +119,38 @@ MIDDLEWARE = [
 ]
 
 # --- CORS ---
-# Allow the React dev server to make requests to this API during development.
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+# SDD 3.5 Table 2: CORS restricted to the dashboard's origin.
+# Origins come from the environment; the default covers the local Vite dev server.
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS",
+    default=["http://localhost:5173", "http://127.0.0.1:5173"],
+)
+# Never allow every origin.
+CORS_ALLOW_ALL_ORIGINS = False
+# Apply CORS headers only to the API, not to /admin/ or other paths.
+CORS_URLS_REGEX = r"^/api/.*$"
+# CORS_ALLOW_CREDENTIALS is deliberately not set: the dashboard calls the API
+# from the same origin (Vite proxy in dev), so cross-origin cookies are not needed.
+
+# --- Content-Security-Policy (SDD 3.5 Table 2, XSS countermeasure) ---
+# Strict policy that also fits the built React dashboard (SDD 3.7) and the Django admin.
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF],
+    "img-src": [CSP.SELF, "data:"],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
+
+# --- Other security headers (my decision; not named in the SDD) ---
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "same-origin"
 
 ROOT_URLCONF = 'config.urls'
 
@@ -148,6 +232,10 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+# This system sends no email (no send_mail/mail_admins; ADMINS is empty), so the
+# deploy-only check "development-only email backend" (mail.E001) does not apply.
+# Only this one check is silenced. Remove this line if email is ever added.
+SILENCED_SYSTEM_CHECKS = ["mail.E001"]
 
 
 # --- Authentication and Lockout Settings ---
@@ -165,6 +253,8 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(minutes=30),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
+    # Separate token signing key (SDD 3.5); every AccessToken/RefreshToken uses it.
+    "SIGNING_KEY": JWT_SIGNING_KEY,
 }
 
 

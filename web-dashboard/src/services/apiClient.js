@@ -39,10 +39,13 @@ export function setAuthFailureHandler(fn) {
 // ---------------------------------------------------------------------------
 // Axios instance: relative baseURL leverages the Vite proxy (/api -> backend)
 // withCredentials: true ensures HttpOnly cookies (refresh_token) are sent.
+// X-Requested-With is required by the backend on cookie-based refresh/logout
+// (CSRF protection, SDD 3.5); a cross-site form cannot send this header.
 // ---------------------------------------------------------------------------
 const apiClient = axios.create({
   baseURL: "",
   withCredentials: true,
+  headers: { "X-Requested-With": "XMLHttpRequest" },
 });
 
 // Authentication endpoints that must never trigger the refresh-and-retry logic

@@ -27,6 +27,48 @@ from .authentication import RoleTokenAuthentication
 
 # Cookie name used for delivering refresh tokens to physiotherapists (web dashboard)
 REFRESH_COOKIE_NAME = "refresh_token"
+REFRESH_COOKIE_PATH = "/api/auth/"
+
+
+def _set_refresh_cookie(response, value):
+    """
+    Set the physiotherapist refresh-token cookie. All flags live here (used by login and refresh).
+    - HttpOnly, Secure, SameSite: SDD 3.5 Authentication.
+    - Secure follows USE_HTTPS (explicit switch, no longer tied to DEBUG).
+    - SameSite=Strict: the dashboard and the API are the same site (SDD 3.7), so the
+      dashboard's own refresh request still carries the cookie.
+    """
+    response.set_cookie(
+        key=REFRESH_COOKIE_NAME,
+        value=value,
+        httponly=True,
+        secure=settings.USE_HTTPS,
+        samesite="Strict",
+        path=REFRESH_COOKIE_PATH,
+        max_age=30 * 60,  # 30 minutes (SDD 3.5 inactivity logout)
+    )
+
+# CSRF protection for cookie-based endpoints (SDD 3.5 Table 2).
+# When the refresh token arrives in a cookie, the request must carry this custom
+# header. A cross-site form cannot add custom headers, and a cross-site fetch that
+# adds one is stopped by the CORS preflight. Body-based requests (Unity game) carry
+# no cookie and are not affected.
+CSRF_HEADER = "HTTP_X_REQUESTED_WITH"
+CSRF_HEADER_VALUE = "XMLHttpRequest"
+
+
+def _cookie_csrf_rejected(request):
+    """Return a 403 Response if a refresh cookie is sent without the CSRF header, else None."""
+    # Only a non-empty cookie counts: an empty (deleted) cookie carries no token.
+    has_refresh_cookie = bool(
+        request.COOKIES.get(REFRESH_COOKIE_NAME) or request.COOKIES.get("refresh")
+    )
+    if has_refresh_cookie and request.META.get(CSRF_HEADER) != CSRF_HEADER_VALUE:
+        return Response(
+            {"detail": "CSRF check failed."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -128,15 +170,7 @@ class LoginView(APIView):
                 "user_id": user.pk,
             }
             response = Response(data, status=status.HTTP_200_OK)
-            response.set_cookie(
-                key=REFRESH_COOKIE_NAME,
-                value=str(refresh),
-                httponly=True,
-                samesite="Lax",
-                path="/api/auth/",
-                secure=not settings.DEBUG,
-                max_age=30 * 60,  # 30 minutes
-            )
+            _set_refresh_cookie(response, str(refresh))
             return response
         else:
             # Patient: Unity game keeps tokens in memory
@@ -163,12 +197,18 @@ class RefreshTokenView(APIView):
     permission_classes = []
 
     def post(self, request):
+        # Cookie-based requests must carry the CSRF header
+        rejected = _cookie_csrf_rejected(request)
+        if rejected is not None:
+            return rejected
+
         # Read from cookie (physiotherapist) or JSON body (patient)
-        raw_refresh = (
+        cookie_refresh = (
             request.COOKIES.get(REFRESH_COOKIE_NAME)
             or request.COOKIES.get("refresh")
-            or request.data.get("refresh")
         )
+        token_from_cookie = bool(cookie_refresh)
+        raw_refresh = cookie_refresh or request.data.get("refresh")
 
         if not raw_refresh:
             return Response(
@@ -192,6 +232,16 @@ class RefreshTokenView(APIView):
         if not role or user_id is None:
             return Response(
                 {"detail": "Token missing user credentials."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        # The physiotherapist's refresh token lives only in the HttpOnly cookie
+        # (SDD 3.5). Refusing it from the body stops a cross-site form from
+        # planting another physiotherapist's session cookie (login CSRF).
+        # Same generic message as an invalid token, so nothing leaks.
+        if role == "physiotherapist" and not token_from_cookie:
+            return Response(
+                {"detail": "Invalid or expired token."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
@@ -233,15 +283,7 @@ class RefreshTokenView(APIView):
                 "user_id": user_id,
             }
             response = Response(data, status=status.HTTP_200_OK)
-            response.set_cookie(
-                key=REFRESH_COOKIE_NAME,
-                value=new_refresh,
-                httponly=True,
-                samesite="Lax",
-                path="/api/auth/",
-                secure=not settings.DEBUG,
-                max_age=30 * 60,
-            )
+            _set_refresh_cookie(response, new_refresh)
             return response
         else:
             data = {
@@ -267,6 +309,11 @@ class LogoutView(APIView):
     permission_classes = []
 
     def post(self, request):
+        # Cookie-based requests must carry the CSRF header
+        rejected = _cookie_csrf_rejected(request)
+        if rejected is not None:
+            return rejected
+
         raw_refresh = (
             request.COOKIES.get(REFRESH_COOKIE_NAME)
             or request.COOKIES.get("refresh")
@@ -282,8 +329,8 @@ class LogoutView(APIView):
                 pass
 
         response = Response(status=status.HTTP_204_NO_CONTENT)
-        response.delete_cookie(REFRESH_COOKIE_NAME, path="/api/auth/")
-        response.delete_cookie("refresh", path="/api/auth/")
+        response.delete_cookie(REFRESH_COOKIE_NAME, path=REFRESH_COOKIE_PATH, samesite="Strict")
+        response.delete_cookie("refresh", path=REFRESH_COOKIE_PATH, samesite="Strict")
         return response
 
 

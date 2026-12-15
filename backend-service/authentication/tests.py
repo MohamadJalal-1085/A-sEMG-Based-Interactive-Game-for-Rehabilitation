@@ -101,7 +101,7 @@ class AuthAPITests(TestCase):
         self.assertIn("refresh_token", response.cookies)
         cookie = response.cookies["refresh_token"]
         self.assertTrue(cookie["httponly"])
-        self.assertEqual(cookie["samesite"], "Lax")
+        self.assertEqual(cookie["samesite"], "Strict")
         self.assertEqual(cookie["path"], "/api/auth/")
 
         # Verify claims inside the access token
@@ -261,15 +261,153 @@ class AuthAPITests(TestCase):
         )
         first_cookie = self.client.cookies["refresh_token"].value
 
-        # Call refresh with no body (reads from client cookie)
+        # Call refresh with no body (reads from client cookie); the CSRF header is required
         refresh_res = self.client.post(
             reverse("authentication:refresh"),
             format="json",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
         )
         self.assertEqual(refresh_res.status_code, status.HTTP_200_OK)
         self.assertIn("access", refresh_res.data)
         new_cookie = self.client.cookies["refresh_token"].value
         self.assertNotEqual(first_cookie, new_cookie)
+
+    # -----------------------------------------------------------------------
+    # 5b. CSRF protection on cookie-based endpoints (SDD 3.5 Table 2)
+    # -----------------------------------------------------------------------
+    def _login_physio_with_cookie(self):
+        """Log in as the physiotherapist; the client now holds the refresh cookie."""
+        res = self.client.post(
+            reverse("authentication:login"),
+            {"username": "dr_smith", "password": "PhysioPass123!", "role": "physiotherapist"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        return self.client.cookies["refresh_token"].value
+
+    def test_cookie_refresh_without_csrf_header_returns_403(self):
+        """Cookie refresh without X-Requested-With is rejected and the cookie is not rotated."""
+        first_cookie = self._login_physio_with_cookie()
+
+        res = self.client.post(reverse("authentication:refresh"), format="json")
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(res.data, {"detail": "CSRF check failed."})
+        self.assertNotIn("refresh_token", res.cookies)
+        self.assertEqual(self.client.cookies["refresh_token"].value, first_cookie)
+
+        # The original token was not consumed: a proper request still works
+        ok = self.client.post(
+            reverse("authentication:refresh"),
+            format="json",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(ok.status_code, status.HTTP_200_OK)
+
+    def test_cookie_logout_without_csrf_header_returns_403(self):
+        """Cookie logout without X-Requested-With is rejected; the token stays valid."""
+        self._login_physio_with_cookie()
+
+        res = self.client.post(reverse("authentication:logout"), format="json")
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(res.data, {"detail": "CSRF check failed."})
+        self.assertNotIn("refresh_token", res.cookies)
+
+        # Token was not blacklisted
+        ok = self.client.post(
+            reverse("authentication:refresh"),
+            format="json",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(ok.status_code, status.HTTP_200_OK)
+
+    def test_cookie_logout_with_csrf_header_blacklists_and_clears_cookie(self):
+        """Cookie logout with the header returns 204, clears the cookie and blacklists the token."""
+        token = self._login_physio_with_cookie()
+
+        res = self.client.post(
+            reverse("authentication:logout"),
+            format="json",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(res.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(res.cookies["refresh_token"].value, "")
+
+        # Put the old (now blacklisted) token back in the cookie: refresh must fail
+        self.client.cookies["refresh_token"] = token
+        after = self.client.post(
+            reverse("authentication:refresh"),
+            format="json",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(after.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_body_refresh_and_logout_work_without_csrf_header(self):
+        """Body-based requests (Unity game, no cookie) need no header."""
+        login_res = self.client.post(
+            reverse("authentication:login"),
+            {"username": "patient_bob", "password": "PatientPass123!", "role": "patient"},
+            format="json",
+        )
+        self.assertNotIn("refresh_token", self.client.cookies)
+
+        refresh_res = self.client.post(
+            reverse("authentication:refresh"),
+            {"refresh": login_res.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(refresh_res.status_code, status.HTTP_200_OK)
+
+        logout_res = self.client.post(
+            reverse("authentication:logout"),
+            {"refresh": refresh_res.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(logout_res.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_login_unaffected_by_csrf_header_rule(self):
+        """Login needs no header, even when a refresh cookie is already present."""
+        self._login_physio_with_cookie()
+        self.assertIn("refresh_token", self.client.cookies)
+
+        res = self.client.post(
+            reverse("authentication:login"),
+            {"username": "dr_smith", "password": "PhysioPass123!", "role": "physiotherapist"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn("access", res.data)
+
+    def test_physiotherapist_body_refresh_is_refused(self):
+        """A physiotherapist refresh token in the JSON body is refused (login-CSRF protection)."""
+        physio_token = self._login_physio_with_cookie()
+        # Simulate a cross-site form: no cookie, token in the body
+        self.client.cookies.clear()
+
+        res = self.client.post(
+            reverse("authentication:refresh"),
+            {"refresh": physio_token},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(res.data, {"detail": "Invalid or expired token."})
+        self.assertNotIn("refresh_token", res.cookies)
+
+    def test_patient_body_refresh_still_works(self):
+        """A patient refresh token in the JSON body is accepted without any header."""
+        login_res = self.client.post(
+            reverse("authentication:login"),
+            {"username": "patient_bob", "password": "PatientPass123!", "role": "patient"},
+            format="json",
+        )
+        res = self.client.post(
+            reverse("authentication:refresh"),
+            {"refresh": login_res.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn("access", res.data)
+        self.assertIn("refresh", res.data)
+        self.assertEqual(res.data["role"], "patient")
 
     # -----------------------------------------------------------------------
     # 6. Logout service
