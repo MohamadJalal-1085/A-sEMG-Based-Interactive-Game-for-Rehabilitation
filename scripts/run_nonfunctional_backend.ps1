@@ -11,7 +11,7 @@ $script:totalFailed = 0
 $anyFail = $false
 
 Write-Output "WARNING: the lockout check locks the user $LockoutUsername for 15 minutes."
-Write-Output "To unlock afterwards, run this in backend-service with the venv on:"
+Write-Output "To unlock afterwards, run this in web\backend-service with the venv on:"
 Write-Output "  @'"
 Write-Output "  from data_access.models import Patient"
 Write-Output "  p = Patient.objects.get(username=`"$LockoutUsername`")"

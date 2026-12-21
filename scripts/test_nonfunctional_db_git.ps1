@@ -11,10 +11,10 @@ if (-not $ProjectRoot) {
 $ProjectRoot = (Resolve-Path $ProjectRoot).Path
 
 if (-not $PythonExe) {
-    $PythonExe = Join-Path $ProjectRoot "backend-service\venv\Scripts\python.exe"
+    $PythonExe = Join-Path $ProjectRoot "web\backend-service\venv\Scripts\python.exe"
 }
 
-$backendDir = Join-Path $ProjectRoot "backend-service"
+$backendDir = Join-Path $ProjectRoot "web\backend-service"
 $managePy = Join-Path $backendDir "manage.py"
 $settingsPath = Join-Path $backendDir "config\settings.py"
 
@@ -119,14 +119,14 @@ if ($historyMatches.Count -eq 0) {
 
 $ignoreTargets = @(
     ".env",
-    "backend-service/.env",
+    "web/backend-service/.env",
     "venv/",
-    "backend-service/venv/",
+    "web/backend-service/venv/",
     "db.sqlite3",
     "node_modules/",
     "dist/",
     "logs/audit.log",
-    "backend-service/logs/audit.log"
+    "web/backend-service/logs/audit.log"
 )
 $notIgnored = New-Object System.Collections.Generic.List[string]
 foreach ($target in $ignoreTargets) {
