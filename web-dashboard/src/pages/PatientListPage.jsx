@@ -231,7 +231,10 @@ export default function PatientListPage() {
             {status === "ready" && patients.length === 0 && (
               <tr>
                 <td colSpan={4} className="no-patients-cell">
-                  No patients yet.
+                  <p className="no-patients-text">No patients yet.</p>
+                  <Link to="/patients/new" className="btn-empty-add-patient">
+                    Add new patient
+                  </Link>
                 </td>
               </tr>
             )}

@@ -234,6 +234,34 @@
   background-color: #f3f3f3;
 }
 
+/* Add-patient link in the empty list (RAD UC-07 ALT 2a) */
+.no-patients-text {
+  margin: 0 0 0.75rem 0;
+}
+
+.btn-empty-add-patient {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  background-color: #ffffff;
+  color: #222222;
+  border: 1px solid #bbbbbb;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-style: normal;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-empty-add-patient:hover {
+  background-color: #f3f3f3;
+}
+
+.btn-empty-add-patient:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
 /* Low-activity row highlight and warning (RAD UC-07 ALT 4b) */
 .patient-row--low-activity {
   background-color: #fff8e1;

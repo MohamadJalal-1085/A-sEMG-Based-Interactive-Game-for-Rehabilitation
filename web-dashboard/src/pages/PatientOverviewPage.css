@@ -91,6 +91,42 @@
   color: #111111;
 }
 
+/* Weekly adherence line in the profile card (wraps on narrow screens) */
+.overview-adherence {
+  margin: 0 0 1.25rem 0;
+  font-size: 1rem;
+  color: #111111;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.overview-adherence-label {
+  font-weight: 600;
+}
+
+/* Patient notes in the profile card (plain text, keeps line breaks) */
+.overview-notes {
+  margin: 0 0 1.25rem 0;
+}
+
+.overview-notes-label {
+  margin: 0 0 0.2rem 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.overview-notes-text {
+  margin: 0;
+  font-size: 1rem;
+  color: #111111;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .overview-sessions-section {
   margin-top: 1.5rem;
 }

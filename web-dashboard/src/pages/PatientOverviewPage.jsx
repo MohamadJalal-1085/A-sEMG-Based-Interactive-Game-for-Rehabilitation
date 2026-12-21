@@ -8,6 +8,26 @@ import "./PatientOverviewPage.css";
 const SessionCharts = lazy(() => import("../components/SessionCharts"));
 
 /**
+ * Build the weekly adherence sentence from the patient record, or return null
+ * when either value is missing or not a finite number (so the line is hidden).
+ * sessions_this_week counts only COMPLETED sessions in the current Monday-to-Sunday week.
+ */
+function getWeeklyAdherenceText(patient) {
+  const done = patient?.sessions_this_week;
+  const planned = patient?.sessions_per_week;
+  if (
+    typeof done !== "number" ||
+    typeof planned !== "number" ||
+    !Number.isFinite(done) ||
+    !Number.isFinite(planned)
+  ) {
+    return null;
+  }
+  const noun = planned === 1 ? "session" : "sessions";
+  return `${done} of ${planned} planned ${noun} completed this week`;
+}
+
+/**
  * Patient Overview page (Stage 3: patient details, sessions table, date range filter).
  * Fetches GET /api/patients/<id>/ and GET /api/patients/<id>/sessions/ on mount,
  * and reloads only sessions when the date filter is applied or cleared.
@@ -172,6 +192,12 @@ export default function PatientOverviewPage() {
   };
 
   const hasAppliedFilter = Boolean(appliedFilter.from || appliedFilter.to);
+  const weeklyAdherenceText = getWeeklyAdherenceText(patient);
+  // Notes are shown only when they are non-empty text after trimming.
+  const patientNotes =
+    typeof patient?.notes === "string" && patient.notes.trim() !== ""
+      ? patient.notes.trim()
+      : null;
 
   return (
     <div className="patient-overview-page">
@@ -225,6 +251,22 @@ export default function PatientOverviewPage() {
                 <dd>{patient.target_muscle}</dd>
               </div>
             </dl>
+
+            {weeklyAdherenceText && (
+              <p className="overview-adherence">
+                <span className="overview-adherence-label">
+                  Weekly adherence:
+                </span>{" "}
+                {weeklyAdherenceText}
+              </p>
+            )}
+
+            {patientNotes && (
+              <div className="overview-notes">
+                <h2 className="overview-notes-label">Notes</h2>
+                <p className="overview-notes-text">{patientNotes}</p>
+              </div>
+            )}
           </div>
 
           {patient.low_activity === true && (
