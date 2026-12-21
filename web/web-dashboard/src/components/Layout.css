@@ -1,0 +1,191 @@
+/* Layout container */
+.layout-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #ffffff;
+  color: #111111;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* Left sidebar (desktop default) */
+.layout-sidebar {
+  width: 240px;
+  min-width: 240px;
+  border-right: 1px solid #d0d0d0;
+  background-color: #fafafa;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+}
+
+/* Bordered logo box (RAD Figure 7) */
+.sidebar-logo {
+  border: 2px solid #000000;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  color: #000000;
+}
+
+/* Navigation items */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-grow: 1;
+}
+
+.sidebar-nav-link {
+  display: block;
+  padding: 0.6rem 0.8rem;
+  color: #333333;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 4px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.sidebar-nav-link:hover {
+  background-color: #eeeeee;
+}
+
+/* Active link indicator (RAD Figure 7 wireframe style) */
+.sidebar-nav-link.active {
+  background-color: #000000;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Sidebar log out button at bottom */
+.sidebar-logout-btn {
+  margin-top: auto;
+  padding: 0.6rem 0.8rem;
+  background-color: transparent;
+  border: 1px solid #d0d0d0;
+  color: #333333;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.sidebar-logout-btn:hover {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+/* Right side content area: top bar + main outlet */
+.layout-content-area {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Top bar */
+.layout-top-bar {
+  height: 56px;
+  border-bottom: 1px solid #d0d0d0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.top-bar-title {
+  font-size: 0.875rem;
+  color: #555555;
+}
+
+/* Bordered user role badge */
+.top-bar-user-badge {
+  border: 1px solid #000000;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-color: #fafafa;
+  color: #000000;
+}
+
+/* Main page area */
+.layout-main-area {
+  flex-grow: 1;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+  background-color: #ffffff;
+}
+
+/* Mobile responsive layout (< 700px width): sidebar becomes top horizontal strip */
+@media (max-width: 700px) {
+  .layout-container {
+    flex-direction: column;
+  }
+
+  .layout-sidebar {
+    width: 100%;
+    min-width: unset;
+    border-right: none;
+    border-bottom: 1px solid #d0d0d0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .sidebar-logo {
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-grow: 0;
+    gap: 0.25rem;
+  }
+
+  .sidebar-nav-link {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .sidebar-logout-btn {
+    margin-top: 0;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .layout-top-bar {
+    padding: 0 0.75rem;
+    height: 44px;
+  }
+
+  .top-bar-title {
+    font-size: 0.8rem;
+  }
+
+  .top-bar-user-badge {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.4rem;
+  }
+
+  .layout-main-area {
+    padding: 1rem 0.75rem;
+  }
+}

@@ -1,0 +1,172 @@
+/* Page container: full height, centered card, light grey background */
+.login-page-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f5f5;
+  padding: 1rem;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Centered card: white background, subtle border, wireframe style (RAD Figure 6) */
+.login-card {
+  background-color: #ffffff;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  padding: 2.5rem 2rem;
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+
+/* Simple bordered logo box (RAD Figure 6) */
+.login-logo-box {
+  display: inline-block;
+  border: 2px solid #000000;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  color: #000000;
+}
+
+/* Headings */
+.login-title {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.login-subtitle {
+  margin: 0 0 1.75rem 0;
+  font-size: 0.9rem;
+  color: #666666;
+}
+
+/* Calm information notice box (neutral grey/blue) */
+.login-notice-box {
+  background-color: #f0f4f8;
+  border: 1px solid #c9d6df;
+  color: #2d3748;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.login-notice-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Form fields */
+.login-form {
+  text-align: left;
+}
+
+.login-field-group {
+  margin-bottom: 1.25rem;
+}
+
+.login-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #222222;
+  margin-bottom: 0.35rem;
+}
+
+.login-input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s;
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.login-input:focus {
+  border-color: #000000;
+}
+
+.login-input:disabled {
+  background-color: #f9f9f9;
+  cursor: not-allowed;
+}
+
+/* Red error alert box */
+.login-error-box {
+  background-color: #fdf2f2;
+  border: 1px solid #f8b4b4;
+  color: #9b1c1c;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.login-error-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.login-retry-btn {
+  margin-top: 0.5rem;
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  background-color: #9b1c1c;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+.login-retry-btn:hover {
+  background-color: #771d1d;
+}
+
+.login-retry-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Full-width black submit button */
+.login-btn {
+  width: 100%;
+  background-color: #000000;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+  box-sizing: border-box;
+}
+
+.login-btn:hover:not(:disabled) {
+  background-color: #222222;
+}
+
+.login-btn:disabled {
+  background-color: #888888;
+  opacity: 0.7;
+  cursor: not-allowed;
+}
