@@ -25,8 +25,9 @@ urlpatterns = [
     path('api/patients/<str:patient_id>/sessions/', PatientSessionHistoryView.as_view(), name='patient-session-history'),
     path('api/patients/', include('patients.urls')),
     path('api/sessions/', include('sessionapi.urls')),
-    # Built dashboard + SPA fallback. Must stay LAST. It never matches api/ or
-    # admin/ (with or without a trailing slash), so unknown API URLs still return
-    # Django's 404 and APPEND_SLASH redirects (/admin -> /admin/) still work.
-    re_path(r'^(?!(?:api|admin)(?:/|$))(?P<path>.*)$', serve_dashboard, name='dashboard'),
+    # Built dashboard + SPA fallback. Must stay LAST. It never matches api/, admin/
+    # or static/ (with or without a trailing slash), so unknown API URLs and missing
+    # static files still return Django's 404 (never index.html), and APPEND_SLASH
+    # redirects (/admin -> /admin/) still work. WhiteNoise answers existing /static/ files.
+    re_path(r'^(?!(?:api|admin|static)(?:/|$))(?P<path>.*)$', serve_dashboard, name='dashboard'),
 ]

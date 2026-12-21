@@ -109,6 +109,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
+    # Serves /static/ (Django admin files) only; the dashboard has its own view.
+    # Right after SecurityMiddleware, so the HTTPS redirect and HSTS still apply.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -175,16 +178,22 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("DB_NAME"),
-        "USER": env("DB_USER"),
-        "PASSWORD": env("DB_PASSWORD"),
-        "HOST": env("DB_HOST"),
-        "PORT": env("DB_PORT"),
+# Optional DATABASE_URL (one URL from the hosting platform, for example
+# postgres://user:password@host:5432/name?sslmode=require). If it is not set (or
+# empty), the separate DB_* variables are used exactly as before.
+if env.str("DATABASE_URL", default=""):
+    DATABASES = {"default": env.db_url("DATABASE_URL")}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": env("DB_NAME"),
+            "USER": env("DB_USER"),
+            "PASSWORD": env("DB_PASSWORD"),
+            "HOST": env("DB_HOST"),
+            "PORT": env("DB_PORT"),
+        }
     }
-}
 
 
 # Password validation
@@ -222,6 +231,22 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# "python manage.py collectstatic" copies the admin files here; WhiteNoise serves them.
+# Not in git (.gitignore). Run collectstatic on every deploy.
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Hashed file names (base.3f2a1c.css) let WhiteNoise send a long, immutable cache;
+# a new Django version gives new names, so browsers never keep stale admin files.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+if "test" in sys.argv:
+    # Tests run with DEBUG off and without collectstatic; the manifest storage would
+    # fail on every admin page there. Tests that need it override STORAGES themselves.
+    STORAGES["staticfiles"] = {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    }
 
 # --- Built dashboard (SDD 3.7, RAD 3.3: one address serves dashboard and API) ---
 # Folder with the Vite build output. Override with the DASHBOARD_DIST_DIR

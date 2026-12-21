@@ -225,3 +225,6 @@ __marimo__/
 # Node / React
 node_modules/
 dist/
+
+# Django collectstatic output (web/backend-service/staticfiles)
+staticfiles/
