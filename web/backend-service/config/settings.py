@@ -223,6 +223,14 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# --- Built dashboard (SDD 3.7, RAD 3.3: one address serves dashboard and API) ---
+# Folder with the Vite build output. Override with the DASHBOARD_DIST_DIR
+# environment variable; the default is the dashboard folder next to this backend.
+# If the folder is missing the backend still starts; the dashboard route returns 404.
+DASHBOARD_DIST_DIR = Path(
+    env("DASHBOARD_DIST_DIR", default=str(BASE_DIR.parent / "web-dashboard" / "dist"))
+)
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

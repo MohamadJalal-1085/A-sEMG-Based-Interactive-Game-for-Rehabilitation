@@ -15,8 +15,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from sessionapi.views import PatientSessionHistoryView
+from config.dashboard import serve_dashboard
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -24,4 +25,8 @@ urlpatterns = [
     path('api/patients/<str:patient_id>/sessions/', PatientSessionHistoryView.as_view(), name='patient-session-history'),
     path('api/patients/', include('patients.urls')),
     path('api/sessions/', include('sessionapi.urls')),
+    # Built dashboard + SPA fallback. Must stay LAST. It never matches api/ or
+    # admin/ (with or without a trailing slash), so unknown API URLs still return
+    # Django's 404 and APPEND_SLASH redirects (/admin -> /admin/) still work.
+    re_path(r'^(?!(?:api|admin)(?:/|$))(?P<path>.*)$', serve_dashboard, name='dashboard'),
 ]
