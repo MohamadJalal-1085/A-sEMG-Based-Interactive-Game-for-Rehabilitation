@@ -46,9 +46,9 @@ This report covers the task "Serve dashboard from backend". It is done in stages
 | Any path when dist or `index.html` is missing | 404 with a short message that says to run `npm run build` or set `DASHBOARD_DIST_DIR` | none |
 
 - Hashed asset files get a 1-year immutable cache, and `index.html` gets `no-cache`, so a new
-  build is picked up at once. (my decision, following the task's requirements)
+  build is picked up at once. (my decision)
 - The SPA fallback lets the React router handle a page refresh on any dashboard route.
-  (my decision, following the task's requirements)
+  (my decision)
 - Only GET and HEAD are allowed on dashboard routes. Other methods get 405. (my decision)
 - Content types for `.js`, `.css`, `.html`, `.svg` and other common files are set explicitly.
   On Windows, Python's `mimetypes` reads the registry, which can map `.js` to `text/plain`, and
@@ -64,7 +64,7 @@ This report covers the task "Serve dashboard from backend". It is done in stages
   `%252e%252e`. I checked that the test client sends these paths to the view without cleaning
   them up first (for example `/%2e%2e/secret.txt` reaches the view as `/../secret.txt`).
 
-**If the dist folder does not exist** (my decision, following the task's requirements)
+**If the dist folder does not exist** (my decision)
 
 - The backend starts normally. The setting is only a path, and nothing reads it at start-up.
 - Dashboard routes return a 404 with a short message. API and admin routes are not affected
@@ -82,7 +82,7 @@ This report covers the task "Serve dashboard from backend". It is done in stages
   in production, WhiteNoise can be added for `/assets/`, with this view kept for the SPA
   fallback. Another option is to let a reverse proxy serve `dist`.
 
-**Security settings** (my decision, following the task's requirements)
+**Security settings** (my decision)
 
 - CSP, CORS, cookies, HSTS and the other headers were not changed. Dashboard responses carry
   the same CSP, `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` headers as
