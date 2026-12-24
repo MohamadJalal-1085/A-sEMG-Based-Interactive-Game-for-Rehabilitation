@@ -363,7 +363,7 @@ python manage.py runserver
 **Terminal 2 (run the end-to-end script):**
 ```powershell
 cd C:\Projects\emg-rehab-dashboard
-.\scripts\test_session_api.ps1 -PhysioUsername <physio username> -PatientUsername <patient username> -PatientId <number>
+.\web\scripts\test_session_api.ps1 -PhysioUsername <physio username> -PatientUsername <patient username> -PatientId <number>
 ```
 
 ---

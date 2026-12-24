@@ -6,7 +6,8 @@ param(
 $ErrorActionPreference = "Stop"
 
 if (-not $ProjectRoot) {
-    $ProjectRoot = Split-Path -Parent $PSScriptRoot
+    # This script lives in <repo>\web\scripts, so the repo root is two levels up.
+    $ProjectRoot = Join-Path $PSScriptRoot "..\.."
 }
 $ProjectRoot = (Resolve-Path $ProjectRoot).Path
 
