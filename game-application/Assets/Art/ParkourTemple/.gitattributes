@@ -1,0 +1,2 @@
+# Small pictures: stored as normal Git files instead of Git LFS
+*.png -filter -diff -merge -text
