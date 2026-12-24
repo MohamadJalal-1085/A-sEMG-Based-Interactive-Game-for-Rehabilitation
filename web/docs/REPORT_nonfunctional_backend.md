@@ -37,7 +37,7 @@ python manage.py runserver
 **Terminal 2 (run the non-functional HTTP checks):**
 ```powershell
 cd C:\Projects\emg-rehab-dashboard
-.\scripts\test_nonfunctional_backend.ps1 -PhysioUsername <physio username> -PatientUsername <patient username> -PatientId <number> -LockoutUsername omar31
+.\web\scripts\test_nonfunctional_backend.ps1 -PhysioUsername <physio username> -PatientUsername <patient username> -PatientId <number> -LockoutUsername omar31
 ```
 
 ---
@@ -91,7 +91,7 @@ Run from the project root (the Django dev server does not need to be running; Po
 
 ```powershell
 cd C:\Projects\emg-rehab-dashboard
-.\scripts\test_nonfunctional_db_git.ps1
+.\web\scripts\test_nonfunctional_db_git.ps1
 ```
 
 ---
@@ -156,7 +156,7 @@ cd C:\Projects\emg-rehab-dashboard
 
 ### 2. How to run
 Terminal 1 (backend running): cd backend-service, activate venv, python manage.py runserver
-Terminal 2 (project root): .\scripts\run_nonfunctional_backend.ps1 -PhysioUsername dr_lina -PatientUsername qusai22 -PatientId 2 -LockoutUsername omar31
+Terminal 2 (project root): .\web\scripts\run_nonfunctional_backend.ps1 -PhysioUsername dr_lina -PatientUsername qusai22 -PatientId 2 -LockoutUsername omar31
 The script prints the command to unlock the lockout user afterwards.
 
 ### 3. Design choices

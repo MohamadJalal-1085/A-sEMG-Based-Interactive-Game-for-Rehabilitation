@@ -129,7 +129,7 @@ Final: sample data, test with the Unity game, deployment, final tests.
 1. The developer is a student who wants to **learn** from your work. Keep the code simple and add short comments that explain why. Do not use advanced tricks.
 2. **Never read, print, copy, or edit the contents of `.env`.** Never put a secret in code, logs, reports, or chat.
 3. **Do not run git commands that change anything** (no add, commit, push, pull, checkout, merge). `git status` and `git diff` are fine. The developer commits by hand.
-4. Work only inside `backend-service/` and `docs/`. Do not touch the other subsystem folders.
+4. Work only inside `web/backend-service/` and `web/docs/`. Do not touch the other subsystem folders.
 5. Do not install new packages. Use only what is in `requirements.txt`. If a package is missing, stop and ask.
 6. Do not change PostgreSQL users, passwords, or drop databases. Migrations only go forward.
 7. Do not build features that are not in the current task (no endpoints, login logic, or serializers unless asked).

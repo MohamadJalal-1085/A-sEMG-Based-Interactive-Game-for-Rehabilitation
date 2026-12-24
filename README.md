@@ -11,7 +11,8 @@ The repository is organized into three top-level subsystem folders (`sensing-uni
   - `web/backend-service/` - Backend Service: Django REST API (API Layer, Authentication, Patient Management, Session Management, Progress Calculation, Data Access)
   - `web/web-dashboard/` - Web Dashboard: React app (pages, API client, session handler)
   - `web/database/` - Database: PostgreSQL schema
-- `docs/` - RAD, SDD and diagrams
+  - `web/docs/` - Web part documentation: test plan, project context and task reports
+  - `web/scripts/` - PowerShell test scripts for the backend (run them from the repository root)
 
 | SDD Subsystem | Folder |
 |---|---|

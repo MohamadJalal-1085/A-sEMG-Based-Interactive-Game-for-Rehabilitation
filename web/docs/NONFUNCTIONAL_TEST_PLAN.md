@@ -4,13 +4,13 @@ Source requirements: RAD section 3.3 and SDD sections 1.2 and 3.5. All numbers w
 
 | No | Requirement | Source | How it is tested | Result | Evidence | Status / When |
 |---|---|---|---|---|---|---|
-| 1 | Session upload within 5 s | RAD 3.3 Performance | scripts/test_nonfunctional_backend.ps1, check N1a (10 uploads timed) | PASS: min 131 ms, average 174.1 ms, max 203 ms (limit 5000 ms) | Trello card photo: Part 1 table | Done locally; repeat after deployment |
+| 1 | Session upload within 5 s | RAD 3.3 Performance | web/scripts/test_nonfunctional_backend.ps1, check N1a (10 uploads timed) | PASS: min 131 ms, average 174.1 ms, max 203 ms (limit 5000 ms) | Trello card photo: Part 1 table | Done locally; repeat after deployment |
 | 2 | Dashboard pages load within 3 s | RAD 3.3 Performance | Browser DevTools (Network tab). API part by N1b to N1d | API part PASS: 205 to 225 ms. Page load: not tested yet | Not yet | Waits for Patient Overview page |
-| 3 | Passwords stored hashed (PBKDF2-SHA256) | SDD 3.5, RAD 3.3 Legal | scripts/test_nonfunctional_db_git.ps1, check N6 | PASS: patients 5 of 5, physiotherapists 2 of 2, admin 1 of 1 hashed; 0 plain | Trello card photo: Part 2 table | Done |
+| 3 | Passwords stored hashed (PBKDF2-SHA256) | SDD 3.5, RAD 3.3 Legal | web/scripts/test_nonfunctional_db_git.ps1, check N6 | PASS: patients 5 of 5, physiotherapists 2 of 2, admin 1 of 1 hashed; 0 plain | Trello card photo: Part 2 table | Done |
 | 4 | Lockout after 5 failed logins for 15 min | SDD 3.5 | check N2 | PASS: 5 wrong logins gave 401, the 6th gave 429, the 7th with the correct password gave 429 | Trello card photo: Part 1 table | Done |
 | 5 | Generic login error | SDD 3.5 | check N3 | PASS: unknown user and wrong password both gave 401 with the same message | Trello card photo: Part 1 table | Done |
 | 6 | Short-lived tokens (15 min); refresh cookie HttpOnly and SameSite | SDD 3.5 | check N4a, N4b | PASS: token life 900 s; cookie has HttpOnly and SameSite. Secure flag needs HTTPS | Trello card photo: Part 1 table | Done; Secure flag after deployment |
-| 7 | No access to another user's data; "not found" for foreign records | SDD 3.5, RAD 3.3 Legal | scripts/test_session_api.ps1 checks 18 and 19; automated tests in patients and sessionapi | PASS: same 404 for missing and foreign patients; patient token gets 403 on dashboard history | Photo on the SessionAPI card: 20-check table | Done |
+| 7 | No access to another user's data; "not found" for foreign records | SDD 3.5, RAD 3.3 Legal | web/scripts/test_session_api.ps1 checks 18 and 19; automated tests in patients and sessionapi | PASS: same 404 for missing and foreign patients; patient token gets 403 on dashboard history | Photo on the SessionAPI card: 20-check table | Done |
 | 8 | SQL injection blocked | SDD threat table | check N5 (6 attack inputs) | PASS: all gave 400, 401 or 404, no 500, history still returns 200 | Trello card photo: Part 1 table | Done |
 | 9 | CORS limited, CSP header, HSTS | SDD threat table | Check response headers | Not tested yet (CSP not configured; Django check --deploy shows HSTS off) | Not yet | Waits for the Security settings card |
 | 10 | HTTPS and HTTP redirect | SDD 3.5, RAD 3.3 Legal | Browser lock icon, HTTP to HTTPS redirect | Not tested yet | Not yet | Waits for deployment |
