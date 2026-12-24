@@ -1,4 +1,4 @@
-# EMG Rehab System
+# A sEMG Based Interactive Game for Rehabilitation
 
 Web part of the EMG Biofeedback Rehabilitation Game System. Physiotherapists use it to register patients and follow their rehabilitation progress remotely.
 
